@@ -85,27 +85,27 @@
 	<Choose>
 		<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 			<ItemGroup>
-				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="110.26.10.290-alpha" />
+				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
 			</ItemGroup>
 		</When>
 
 		<When Condition="'$(Configuration)' == 'Canary' Or '$(Configuration)' == 'CanaryLite'">
 			<ItemGroup>
-				<PackageReference Include="Krypton.Standard.Toolkit.Canary" Version="110.26.10.299-beta" />
+				<PackageReference Include="Krypton.Standard.Toolkit.Canary" Version="120.26.11.327-beta" />
 			</ItemGroup>
 		</When>
 
 		<When Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'ReleaseLite'">
 			<!-- Stable meta-package Krypton.Standard.Toolkit is not on nuget.org yet; use sibling ProjectReference. -->
 			<ItemGroup>
-				<ProjectReference Include="..\..\..\..\Standard-Toolkit\Source\Krypton Components\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+				<PackageReference Include="Krypton.Standard.Toolkit" Version="110.26.11.334" />
 			</ItemGroup>
 		</When>
 
 		<Otherwise>
 			<!-- Fallback when Configuration is unexpected under NuGet mode. -->
 			<ItemGroup>
-				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="110.26.10.285-alpha" />
+				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="110.26.11.334-alpha" />
 			</ItemGroup>
 		</Otherwise>
 	</Choose>
@@ -113,7 +113,7 @@
 	<!-- Runtime packages needed by bundled modules (ProjectReferences use PrivateAssets=all). -->
 	<!-- SkiaSharp must remain a PackageReference so native assets are installed correctly. -->
 	<ItemGroup>
-		<PackageReference Include="Handlebars.Net" Version="2.4.3" />
+		<PackageReference Include="Handlebars.Net" Version="2.5.0" />
 		<PackageReference Include="SkiaSharp" Version="4.150.1" />
 		<PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.150.1" />
 	</ItemGroup>
@@ -223,7 +223,7 @@
 		<None Include="..\..\..\Documents\License\License.md" Link="License.md" Pack="true" PackagePath="" />
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0-rc.3.26522.148" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
 	</ItemGroup>
 
 	<!--Binary/Documentation Output-->
