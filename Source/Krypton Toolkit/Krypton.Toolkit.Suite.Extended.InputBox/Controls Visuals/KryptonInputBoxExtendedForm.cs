@@ -25,7 +25,7 @@
  */
 #endregion
 
-using Krypton.Interop;
+using Krypton.Shared;
 
 namespace Krypton.Toolkit.Suite.Extended.InputBox;
 
