@@ -81,7 +81,7 @@
 			<Choose>
 				<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 					<ItemGroup>
-						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
+						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.12.345-alpha" />
 					</ItemGroup>
 				</When>
 
@@ -124,8 +124,8 @@
 	  <PackageReference Include="NETStandard.Library" Version="2.0.3" />
 	  <!--<PackageReference Include="OpenTK" Version="4.8.2" />
 	  <PackageReference Include="OpenTK.GLControl" Version="3.3.3" />-->
-	  <PackageReference Include="SkiaSharp" Version="4.158.0" />
-	  <PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.158.0" />
+	  <PackageReference Include="SkiaSharp" Version="4.159.0" />
+	  <PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.159.0" />
 	  <PackageReference Include="System.Diagnostics.Debug" Version="4.3.0" />
 	</ItemGroup>
 
@@ -147,7 +147,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.1" />
 	</ItemGroup>
 
 	<!--Binary/Documentation Output-->

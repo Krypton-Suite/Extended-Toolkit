@@ -80,7 +80,7 @@
 			<Choose>
 				<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 					<ItemGroup>
-						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
+						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.12.345-alpha" />
 					</ItemGroup>
 				</When>
 
@@ -120,7 +120,7 @@
 	</Choose>
 
 	<ItemGroup>
-		<PackageReference Include="System.DirectoryServices" Version="11.0.0" />
+		<PackageReference Include="System.DirectoryServices" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -136,7 +136,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.1" />
 	</ItemGroup>
 
 	<!--Binary/Documentation Output-->

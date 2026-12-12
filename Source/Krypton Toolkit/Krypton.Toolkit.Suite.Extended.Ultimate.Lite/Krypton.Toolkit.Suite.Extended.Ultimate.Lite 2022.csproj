@@ -90,7 +90,7 @@
 	<Choose>
 		<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 			<ItemGroup>
-				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
+				<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.12.345-alpha" />
 			</ItemGroup>
 		</When>
 
@@ -119,8 +119,8 @@
 	<!-- SkiaSharp must remain a PackageReference so native assets are installed correctly. -->
 	<ItemGroup>
 		<PackageReference Include="Handlebars.Net" Version="2.5.0" />
-		<PackageReference Include="SkiaSharp" Version="4.158.0" />
-		<PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.158.0" />
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.159.0" />
 	</ItemGroup>
 
 	<!-- All Extended Toolkit Project References -->
@@ -228,7 +228,7 @@
 		<None Include="..\..\..\Documents\License\License.md" Link="License.md" Pack="true" PackagePath="" />
 	</ItemGroup>
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.1" />
 	</ItemGroup>
 
 	<!--Binary/Documentation Output-->

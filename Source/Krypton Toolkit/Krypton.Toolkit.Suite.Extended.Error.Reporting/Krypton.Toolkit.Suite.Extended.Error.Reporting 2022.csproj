@@ -80,7 +80,7 @@
 			<Choose>
 				<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 					<ItemGroup>
-						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
+						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.12.345-alpha" />
 					</ItemGroup>
 				</When>
 
@@ -127,7 +127,7 @@
 		<PackageReference Include="Handlebars.Net" Version="2.5.0" />
 		<PackageReference Include="ProDotNetZip" Version="1.20.0" />
 		<PackageReference Include="Simple-MAPI.NET" Version="1.2.1" />
-		<PackageReference Include="System.Management" Version="11.0.0" />
+		<PackageReference Include="System.Management" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup Condition="'$(TargetFramework)' == 'net462' Or '$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'net48' Or '$(TargetFramework)' == 'net481'">
@@ -160,7 +160,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.1" />
 	</ItemGroup>
 
 	<!--Binary/Documentation Output-->

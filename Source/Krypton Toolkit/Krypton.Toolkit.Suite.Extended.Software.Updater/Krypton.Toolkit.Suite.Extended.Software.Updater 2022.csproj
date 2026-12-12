@@ -80,7 +80,7 @@
 			<Choose>
 				<When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'NightlyLite'">
 					<ItemGroup>
-						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.11.330-alpha" />
+						<PackageReference Include="Krypton.Standard.Toolkit.Nightly" Version="120.26.12.345-alpha" />
 					</ItemGroup>
 				</When>
 
@@ -132,7 +132,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+		<PackageReference Include="System.Drawing.Common" Version="11.0.1" />
 		<PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.48">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -193,7 +193,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Update="System.Resources.Extensions" Version="11.0.0" />
+	  <PackageReference Update="System.Resources.Extensions" Version="11.0.1" />
 	</ItemGroup>
 
 	<!--Optimisation-->
