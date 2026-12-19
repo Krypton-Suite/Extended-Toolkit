@@ -8,28 +8,34 @@ on:
     branches:
       - '**'
     paths-ignore:
-      - '.git*'
       - '.vscode/**'
       - 'Documents/**'
       - 'dictionary-en-gb/**'
   pull_request:
     branches:
-      - alpha
-      - master
-      - canary
+      - '**'
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Build Extended Toolkit
     runs-on: windows-latest
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          submodules: false
 
       - name: Checkout Standard-Toolkit submodule
         shell: pwsh
@@ -70,41 +76,75 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', '**/NuGet.Config', '**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      - name: Resolve channel
+      - name: Resolve build channel
         id: channel
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $branch = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { $env:GITHUB_BASE_REF } else { $env:GITHUB_REF_NAME }
-          $config = 'Nightly'
-          $proj = 'Scripts/Build/nightly.proj'
+
+          $configuration = 'Debug'
+          $project = 'Scripts/Build/debug.proj'
+          $solution = 'Source/Krypton Toolkit/Krypton Toolkit Suite Extended 2022 - VS2022 - Dev.sln'
+          $channel = 'Development'
+
           switch -Regex ($branch) {
-            '^(master|main)$' { $config = 'Release'; $proj = 'Scripts/Build/build.proj' }
-            '^canary$' { $config = 'Canary'; $proj = 'Scripts/Build/canary.proj' }
+            '^(master|main|gold|V105-LTS)$' {
+              $configuration = 'Release'
+              $project = 'Scripts/Build/build.proj'
+              $solution = 'Source/Krypton Toolkit/Krypton Toolkit Suite Extended 2022 - VS2022.sln'
+              $channel = 'Stable'
+              break
+            }
+            '^canary$' {
+              $configuration = 'Canary'
+              $project = 'Scripts/Build/canary.proj'
+              $solution = 'Source/Krypton Toolkit/Krypton Toolkit Suite Extended 2022 - VS2022.sln'
+              $channel = 'Canary'
+              break
+            }
+            '^alpha$' {
+              $configuration = 'Nightly'
+              $project = 'Scripts/Build/nightly.proj'
+              $solution = 'Source/Krypton Toolkit/Krypton Toolkit Suite Extended 2022 - VS2022.sln'
+              $channel = 'Nightly'
+              break
+            }
           }
-          Write-Host "Branch=$branch Configuration=$config Project=$proj"
-          echo "configuration=$config" >> $env:GITHUB_OUTPUT
-          echo "project=$proj" >> $env:GITHUB_OUTPUT
 
-      - name: Print diagnostics
+          Write-Host "Branch=$branch Channel=$channel Configuration=$configuration Project=$project Solution=$solution"
+          "branch=$branch" >> $env:GITHUB_OUTPUT
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+          "configuration=$configuration" >> $env:GITHUB_OUTPUT
+          "project=$project" >> $env:GITHUB_OUTPUT
+          "solution=$solution" >> $env:GITHUB_OUTPUT
+
+      - name: Print build diagnostics
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host '--- .NET SDKs ---'
           dotnet --list-sdks
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host '--- .NET information ---'
           dotnet --info
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host '--- MSBuild ---'
           msbuild -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host '--- Standard-Toolkit submodule pin ---'
+          git -C Standard-Toolkit rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Restore
-        # Dev solution for Debug-like local parity; Main for channel builds (ProjectReference to Standard-Toolkit).
-        run: >
-          dotnet restore
-          "Source/Krypton Toolkit/Krypton Toolkit Suite Extended 2022 - VS2022.sln"
-          -p:Configuration=${{ steps.channel.outputs.configuration }}
+      - name: Restore solution
+        run: dotnet restore "${{ steps.channel.outputs.solution }}" -p:Configuration=${{ steps.channel.outputs.configuration }}
 
       - name: Build
-        # Restore=false: restore already ran. GeneratePackageOnBuild is off; packing is a separate workflow.
+        # Build only: CI would also clean and pack packages, which belongs to release workflows.
         run: >
           msbuild /m "${{ steps.channel.outputs.project }}"
           /t:Build
@@ -112,11 +152,61 @@ jobs:
           /p:Platform="Any CPU"
           /p:Restore=false
 
-      - name: Upload build artifacts
-        if: github.event_name != 'pull_request'
+      - name: Run automated tests
+        shell: pwsh
+        env:
+          BUILD_CONFIGURATION: ${{ steps.channel.outputs.configuration }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testProjects = @(Get-ChildItem -Path 'Source/Krypton Toolkit' -Recurse -File -Filter '*.Tests.csproj' |
+            Where-Object { $_.FullName -notmatch '[\\/]bin[\\/]|[\\/]obj[\\/]' } |
+            Sort-Object FullName)
+
+          if ($testProjects.Count -eq 0) {
+            Write-Host 'No *.Tests.csproj projects were found; skipping automated tests.'
+            exit 0
+          }
+
+          New-Item -ItemType Directory -Path 'TestResults' -Force | Out-Null
+          foreach ($project in $testProjects) {
+            $safeName = [IO.Path]::GetFileNameWithoutExtension($project.Name)
+            $resultFile = "$safeName.trx"
+            Write-Host "Testing $($project.FullName)"
+            dotnet test $project.FullName --configuration $env:BUILD_CONFIGURATION --logger "trx;LogFileName=$resultFile" --results-directory (Join-Path (Get-Location) 'TestResults')
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Tests failed for $($project.Name) with exit code $LASTEXITCODE."
+            }
+          }
+
+      - name: Write workflow summary
+        if: always()
+        shell: pwsh
+        env:
+          BUILD_BRANCH: ${{ steps.channel.outputs.branch }}
+          BUILD_CHANNEL: ${{ steps.channel.outputs.channel }}
+          BUILD_CONFIGURATION: ${{ steps.channel.outputs.configuration }}
+          BUILD_PROJECT: ${{ steps.channel.outputs.project }}
+        run: |
+          @(
+            '## Extended Toolkit build'
+            ''
+            "| Property | Value |"
+            "| --- | --- |"
+            "| Branch | $env:BUILD_BRANCH |"
+            "| Channel | $env:BUILD_CHANNEL |"
+            "| Configuration | $env:BUILD_CONFIGURATION |"
+            "| MSBuild project | $env:BUILD_PROJECT |"
+            "| Commit | $env:GITHUB_SHA |"
+            "| Run | [$env:GITHUB_RUN_ID]($env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID) |"
+          ) | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload build and test artifacts
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: Build-${{ steps.channel.outputs.configuration }}
-          path: Bin/${{ steps.channel.outputs.configuration }}/
+          name: Build-${{ steps.channel.outputs.configuration }}-${{ github.run_number }}
+          path: |
+            Bin/${{ steps.channel.outputs.configuration }}/
+            TestResults/
           retention-days: 7
-          if-no-files-found: ignore
+          if-no-files-found: warn
