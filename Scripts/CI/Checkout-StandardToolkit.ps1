@@ -38,18 +38,17 @@ if (-not [string]::IsNullOrWhiteSpace($expectedBranch)) {
     }
 
     Write-Host "Validating Standard-Toolkit pin $pinnedSha against origin/$expectedBranch"
-    git -C Standard-Toolkit fetch --no-tags --unshallow origin "refs/heads/$expectedBranch"
+
+    # A shallow submodule checkout may need its history expanded before the
+    # ancestry check can be performed. Fetch the branch into an explicit ref.
+    $branchRefspec = 'refs/heads/{0}:refs/remotes/origin/{0}' -f $expectedBranch
+    git -C Standard-Toolkit fetch --no-tags --unshallow origin $branchRefspec
     if ($LASTEXITCODE -ne 0) {
-        # The submodule may already have complete history; in that case a normal
-        # branch fetch is sufficient.
-        git -C Standard-Toolkit fetch --no-tags origin "refs/heads/$expectedBranch:refs/remotes/origin/$expectedBranch"
+        # The repository may already have complete history; retry without
+        # --unshallow, retaining the same explicit destination ref.
+        git -C Standard-Toolkit fetch --no-tags origin $branchRefspec
         if ($LASTEXITCODE -ne 0) {
             Write-Error "Unable to fetch Standard-Toolkit counterpart branch '$expectedBranch'."
-        }
-    } else {
-        git -C Standard-Toolkit fetch --no-tags origin "refs/heads/$expectedBranch:refs/remotes/origin/$expectedBranch"
-        if ($LASTEXITCODE -ne 0) {
-            Write-Error "Unable to update Standard-Toolkit counterpart branch '$expectedBranch'."
         }
     }
 
