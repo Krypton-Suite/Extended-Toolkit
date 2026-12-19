@@ -37,8 +37,27 @@ jobs:
           fetch-depth: 0
           submodules: false
 
+      - name: Resolve Standard-Toolkit counterpart
+        id: standard_toolkit
+        shell: pwsh
+        run: |
+          $branch = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { $env:GITHUB_BASE_REF } else { $env:GITHUB_REF_NAME }
+          $standardBranch = switch -CaseSensitive ($branch) {
+            'master' { 'master'; break }
+            'main' { 'master'; break }
+            'alpha' { 'alpha'; break }
+            'canary' { 'canary'; break }
+            'gold' { 'gold'; break }
+            'V105-LTS' { 'V105-LTS'; break }
+            default { 'alpha' }
+          }
+          Write-Host "Extended-Toolkit branch '$branch' uses Standard-Toolkit '$standardBranch'."
+          "branch=$standardBranch" >> $env:GITHUB_OUTPUT
+
       - name: Checkout Standard-Toolkit submodule
         shell: pwsh
+        env:
+          STANDARD_TOOLKIT_BRANCH: ${{ steps.standard_toolkit.outputs.branch }}
         run: ./Scripts/CI/Checkout-StandardToolkit.ps1
 
       - name: Setup .NET SDK
