@@ -3,6 +3,21 @@
 	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../../'))" />
 
 	<!--
+		Source builds must use the checked-out Standard-Toolkit projects, not mix
+		the aggregate NuGet package with project references from the submodule.
+		The aggregate package contains the same assemblies produced by those
+		projects, which otherwise introduces duplicate assembly identities.
+		The dedicated NuGet solution intentionally retains channel package references.
+	-->
+	<ItemGroup Condition="'$(SolutionName.EndsWith(`NuGet`))' != 'True'">
+		<PackageReference Remove="Krypton.Standard.Toolkit" />
+		<PackageReference Remove="Krypton.Standard.Toolkit.Canary" />
+		<PackageReference Remove="Krypton.Standard.Toolkit.Nightly" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)..\..\Standard-Toolkit\Source\Krypton Components\Krypton.Toolkit\Krypton.Toolkit 2022.csproj" />
+	</ItemGroup>
+
+
+	<!--
 		Channel scripts pack via Scripts/Build/*.proj Pack targets (NoBuild=true).
 		Keep ordinary command-line builds from packing concurrently. In Visual Studio,
 		package-producing configurations build every TFM before creating a package.
