@@ -21,3 +21,41 @@ git submodule update --init --depth 1 -- Standard-Toolkit
 if ($LASTEXITCODE -ne 0) {
     Write-Error 'Failed to check out the Standard-Toolkit submodule.'
 }
+
+# The Extended-Toolkit branch determines the matching Standard-Toolkit branch.
+# Keep the superproject's gitlink SHA as the build input, but verify that it is
+# part of the expected counterpart branch before allowing the build to proceed.
+$expectedBranch = $env:STANDARD_TOOLKIT_BRANCH
+if (-not [string]::IsNullOrWhiteSpace($expectedBranch)) {
+    $allowedBranches = @('master', 'alpha', 'canary', 'gold', 'V105-LTS')
+    if ($expectedBranch -notin $allowedBranches) {
+        Write-Error "Unsupported Standard-Toolkit counterpart '$expectedBranch'."
+    }
+
+    $pinnedSha = (git -C Standard-Toolkit rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($pinnedSha)) {
+        Write-Error 'Unable to determine the pinned Standard-Toolkit commit.'
+    }
+
+    Write-Host "Validating Standard-Toolkit pin $pinnedSha against origin/$expectedBranch"
+
+    # A shallow submodule checkout may need its history expanded before the
+    # ancestry check can be performed. Fetch the branch into an explicit ref.
+    $branchRefspec = 'refs/heads/{0}:refs/remotes/origin/{0}' -f $expectedBranch
+    git -C Standard-Toolkit fetch --no-tags --unshallow origin $branchRefspec
+    if ($LASTEXITCODE -ne 0) {
+        # The repository may already have complete history; retry without
+        # --unshallow, retaining the same explicit destination ref.
+        git -C Standard-Toolkit fetch --no-tags origin $branchRefspec
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Unable to fetch Standard-Toolkit counterpart branch '$expectedBranch'."
+        }
+    }
+
+    git -C Standard-Toolkit merge-base --is-ancestor $pinnedSha "refs/remotes/origin/$expectedBranch"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Pinned Standard-Toolkit commit $pinnedSha is not contained in the expected '$expectedBranch' branch. Update the Extended-Toolkit submodule gitlink on this branch; do not silently substitute another commit."
+    }
+
+    Write-Host "Standard-Toolkit counterpart validated: $expectedBranch ($pinnedSha)"
+}

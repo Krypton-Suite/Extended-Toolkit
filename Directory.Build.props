@@ -16,8 +16,16 @@
 		 Dynamic TFM selection based on build configuration using Choose pattern
 	 -->
 	 <Choose>
-		 <!-- Full framework support for Release, Nightly, Canary, and Debug configurations -->
-		 <When Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'Canary' Or '$(Configuration)' == 'Debug'">
+		 <!-- Stable Release must match Standard-Toolkit's stable package TFMs (net48+).
+		      Standard-Toolkit Release/LTS configurations intentionally do not target net472. -->
+		 <When Condition="'$(Configuration)' == 'Release'">
+			 <PropertyGroup>
+				 <ActiveExtendedToolkitTFMs>net48;net481;net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</ActiveExtendedToolkitTFMs>
+			 </PropertyGroup>
+		 </When>
+
+		 <!-- Nightly, Canary, and Debug retain full framework support, including net472. -->
+		 <When Condition="'$(Configuration)' == 'Nightly' Or '$(Configuration)' == 'Canary' Or '$(Configuration)' == 'Debug'">
 			 <PropertyGroup>
 				 <ActiveExtendedToolkitTFMs>net472;net48;net481;net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</ActiveExtendedToolkitTFMs>
 			 </PropertyGroup>
